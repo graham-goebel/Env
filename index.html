@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vrbo Stay Complaint Builder</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="app-header">
+  <h1>Vrbo Stay Complaint Builder</h1>
+  <p class="subtitle">Document problems with a Vrbo stay, check them against Vrbo policy and Walton County, FL short-term rental rules, attach photo evidence, and generate ready-to-send drafts for Vrbo, the BBB, and Walton County Code Compliance.</p>
+</header>
+
+<div class="disclaimer">
+  <strong>Privacy &amp; disclaimer:</strong> Everything you type and every photo you add stays in
+  <em>this browser only</em> (local storage / IndexedDB) — nothing is uploaded to a server.
+  This tool is for organizing facts and citing public sources; it is <strong>not legal advice</strong>.
+  Review every draft carefully, verify each citation, and edit before sending.
+</div>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="setup" role="tab">1. Your Stay &amp; Listing</button>
+  <button class="tab-btn" data-tab="issues" role="tab">2. Document Issues</button>
+  <button class="tab-btn" data-tab="evidence" role="tab">3. Evidence (Photos)</button>
+  <button class="tab-btn" data-tab="library" role="tab">4. Code &amp; Policy Library</button>
+  <button class="tab-btn" data-tab="drafts" role="tab">5. Draft Letters</button>
+</nav>
+
+<main>
+
+  <!-- ============ TAB 1: SETUP ============ -->
+  <section class="tab-panel active" id="tab-setup">
+    <h2>Your Contact Info</h2>
+    <p class="hint">Used as the sender / signature on each generated letter.</p>
+    <div class="grid two-col">
+      <label>Your full name
+        <input type="text" id="c-name" placeholder="Jane Traveler">
+      </label>
+      <label>Email address
+        <input type="email" id="c-email" placeholder="you@example.com">
+      </label>
+      <label>Phone number
+        <input type="tel" id="c-phone" placeholder="(555) 555-5555">
+      </label>
+      <label>Mailing address (optional)
+        <input type="text" id="c-address" placeholder="123 Main St, City, ST ZIP">
+      </label>
+    </div>
+
+    <h2>Stay &amp; Listing Information</h2>
+    <p class="hint">Fill in what you know — anything left blank will show as a placeholder in the drafts so you can fill it in later.</p>
+    <div class="grid two-col">
+      <label>Listing / property name
+        <input type="text" id="l-propertyName" placeholder="Beachside Bungalow">
+      </label>
+      <label>Vrbo listing URL
+        <input type="url" id="l-listingUrl" placeholder="https://www.vrbo.com/...">
+      </label>
+      <label>Property address
+        <input type="text" id="l-address" placeholder="Street, City, FL ZIP">
+      </label>
+      <label>Jurisdiction
+        <select id="l-jurisdiction">
+          <option value="unincorporated-walton">Unincorporated Walton County (Santa Rosa Beach, Miramar Beach, Inlet Beach, Dune Allen, Blue Mountain Beach, etc.)</option>
+          <option value="freeport">City of Freeport, FL</option>
+          <option value="defuniak-springs">City of DeFuniak Springs, FL</option>
+          <option value="paxton">Town of Paxton, FL</option>
+          <option value="other">Other / outside Walton County</option>
+        </select>
+      </label>
+      <label>STR registration / certificate # (if known)
+        <input type="text" id="l-registrationNumber" placeholder="e.g., WCSTR-#####">
+      </label>
+      <label>Host / management company name
+        <input type="text" id="l-hostName" placeholder="Host or property manager name">
+      </label>
+      <label>Booking platform
+        <input type="text" id="l-platform" value="Vrbo">
+      </label>
+      <label>Confirmation #
+        <input type="text" id="l-confirmationNumber" placeholder="ABC123456">
+      </label>
+      <label>Booking date
+        <input type="date" id="l-bookingDate">
+      </label>
+      <label>Check-in date
+        <input type="date" id="l-checkIn">
+      </label>
+      <label>Check-out date
+        <input type="date" id="l-checkOut">
+      </label>
+      <label>Number of guests
+        <input type="number" min="1" id="l-guests" placeholder="4">
+      </label>
+      <label>Total amount paid (USD)
+        <input type="number" min="0" step="0.01" id="l-amountPaid" placeholder="1200.00">
+      </label>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: ISSUES ============ -->
+  <section class="tab-panel" id="tab-issues">
+    <h2>Document the Issues</h2>
+    <p class="hint">Add one entry per problem. Be specific and factual — dates, times, what happened, and what you observed. These entries are reused in every draft letter.</p>
+    <div id="issues-list"></div>
+    <button class="btn btn-primary" id="add-issue">+ Add an issue</button>
+  </section>
+
+  <!-- ============ TAB 3: EVIDENCE ============ -->
+  <section class="tab-panel" id="tab-evidence">
+    <h2>Evidence (Photos)</h2>
+    <p class="hint">Photos are stored only in this browser (IndexedDB) — they are never uploaded anywhere. Add a short caption to each so it can be referenced by name in your drafts (e.g., "Photo 1 — broken smoke detector in master bedroom").</p>
+    <input type="file" id="image-input" accept="image/*" multiple>
+    <div id="image-gallery" class="image-gallery"></div>
+  </section>
+
+  <!-- ============ TAB 4: LIBRARY ============ -->
+  <section class="tab-panel" id="tab-library">
+    <h2>Possible Code &amp; Registration Violations</h2>
+    <p class="hint">Check any that apply to what you observed. Each one links to the rule it's based on, and checked items are pulled automatically into the Vrbo and Walton County drafts.</p>
+    <div id="violation-checklist"></div>
+
+    <h2>Reference Library</h2>
+    <p class="hint">Browse the underlying Vrbo policies, Florida statutes, and Walton County ordinances. Check "cite in drafts" to include a source in the relevant letter(s).</p>
+    <div id="reference-library"></div>
+  </section>
+
+  <!-- ============ TAB 5: DRAFTS ============ -->
+  <section class="tab-panel" id="tab-drafts">
+    <h2>Draft Letters</h2>
+    <p class="hint">Click "Refresh draft" after updating earlier tabs. Drafts are plain text — copy, download, edit in your email client, or print the full report below.</p>
+
+    <nav class="subtabs" role="tablist">
+      <button class="subtab-btn active" data-subtab="draft-vrbo">Vrbo Resolution Center</button>
+      <button class="subtab-btn" data-subtab="draft-bbb">Better Business Bureau</button>
+      <button class="subtab-btn" data-subtab="draft-walton">Walton County Code Compliance</button>
+    </nav>
+
+    <div class="subtab-panel active" id="draft-vrbo">
+      <div class="draft-actions">
+        <button class="btn" data-generate="vrbo">Refresh draft</button>
+        <button class="btn" data-copy="vrbo-text">Copy to clipboard</button>
+        <button class="btn" data-download="vrbo-text" data-filename="vrbo-complaint-draft.txt">Download .txt</button>
+      </div>
+      <textarea id="vrbo-text" class="draft-text" rows="22"></textarea>
+    </div>
+
+    <div class="subtab-panel" id="draft-bbb">
+      <div class="draft-actions">
+        <button class="btn" data-generate="bbb">Refresh draft</button>
+        <button class="btn" data-copy="bbb-text">Copy to clipboard</button>
+        <button class="btn" data-download="bbb-text" data-filename="bbb-complaint-draft.txt">Download .txt</button>
+      </div>
+      <textarea id="bbb-text" class="draft-text" rows="22"></textarea>
+    </div>
+
+    <div class="subtab-panel" id="draft-walton">
+      <div class="draft-actions">
+        <button class="btn" data-generate="walton">Refresh draft</button>
+        <button class="btn" data-copy="walton-text">Copy to clipboard</button>
+        <button class="btn" data-download="walton-text" data-filename="walton-county-complaint-draft.txt">Download .txt</button>
+      </div>
+      <textarea id="walton-text" class="draft-text" rows="22"></textarea>
+    </div>
+
+    <div class="report-section">
+      <h3>Full Report (with photos)</h3>
+      <p class="hint">Opens a printable report combining your info, issues, citations, and photos — use your browser's "Print to PDF" to save it.</p>
+      <button class="btn btn-primary" id="print-report">Open printable report</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <span id="save-status">All changes save automatically in this browser.</span>
+  <button class="btn btn-danger" id="clear-all">Clear all saved data</button>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/drafts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
